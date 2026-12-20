@@ -1,0 +1,24 @@
+# KV 的 Caddy 反向代理示例。
+# 把 blog.example.com 换成你的域名（或 <IP>.nip.io），Caddy 会自动申请 HTTPS。
+#
+#   sudo cp deploy/Caddyfile /etc/caddy/Caddyfile
+#   sudo systemctl reload caddy
+
+blog.example.com {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:8080 {
+		# 让后端知道真实协议与客户端 IP
+		header_up X-Forwarded-Proto {scheme}
+		header_up X-Forwarded-For {remote_host}
+		header_up X-Real-IP {remote_host}
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		-Server
+	}
+
+	# 媒体文件长缓存由后端返回，这里只补静态资源
+	@assets path /static/*
+	header @assets Cache-Control "public, max-age=604800"
+}

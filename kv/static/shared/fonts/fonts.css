@@ -1,0 +1,13 @@
+/* 自托管字体入口：前台与后台共用。
+
+   为什么不用 CDN：CSP 里 font-src 只允许 'self'，外部字体既加载不了也不安全。
+
+   为什么分成两个家族：
+   - 正文/UI 用 Noto Sans SC（思源黑体），中英文同族、字重齐全，长文阅读不累；
+   - 标题用 Noto Serif SC（思源宋体），形成编辑感的层级对比。
+
+   两个包都按 unicode-range 切成 101 个子集：浏览器只下载页面实际用到的那些块，
+   首屏通常只有几百 KB，而不是把整包 4-6 MB 拉下来。 */
+
+@import url("./noto-sans-sc/fonts.css");
+@import url("./noto-serif-sc/fonts.css");
