@@ -113,21 +113,21 @@ def tag_cloud(limit: int = 100) -> list[dict[str, Any]]:
 
 
 def neighbours(post: dict[str, Any]) -> dict[str, Any]:
+    """上下篇：按 (发布时间, id) 排序，同一秒发布的文章也不会互相丢失。"""
     key = post.get("published_at") or post.get("created_at")
+    order = "COALESCE(published_at, created_at), id"
     with db.connection() as conn:
         newer = db.query_one(
             conn,
-            "SELECT slug, title FROM posts WHERE status = 'published' AND id != ? "
-            "AND COALESCE(published_at, created_at) > ? "
-            "ORDER BY COALESCE(published_at, created_at) ASC LIMIT 1",
-            (post["id"], key),
+            "SELECT slug, title FROM posts WHERE status = 'published' AND id != ? AND "
+            f"(({order}) > (?, ?)) ORDER BY {order} ASC LIMIT 1",
+            (post["id"], key, post["id"]),
         )
         older = db.query_one(
             conn,
-            "SELECT slug, title FROM posts WHERE status = 'published' AND id != ? "
-            "AND COALESCE(published_at, created_at) < ? "
-            "ORDER BY COALESCE(published_at, created_at) DESC LIMIT 1",
-            (post["id"], key),
+            "SELECT slug, title FROM posts WHERE status = 'published' AND id != ? AND "
+            f"(({order}) < (?, ?)) ORDER BY {order} DESC LIMIT 1",
+            (post["id"], key, post["id"]),
         )
     return {
         "newer": dict(newer) if newer else None,

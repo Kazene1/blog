@@ -152,42 +152,82 @@ def create_app() -> FastAPI:
     def health() -> dict[str, str]:
         return {"status": "ok", "version": APP_VERSION}
 
-    @app.get("/", include_in_schema=False)
-    @app.get("/archive", include_in_schema=False)
-    def site_shell(request: Request) -> HTMLResponse:
+    def site_shell(request: Request, *, title: str, description: str, status_code: int = 200) -> HTMLResponse:
         values = settings_repo.load()
         shell = _read_static("site/index.html")
         meta = _meta_block(
-            values.get("site_title") or "KV",
-            values.get("site_description") or "",
-            canonical=base_url(request) + "/",
+            title,
+            description,
+            canonical=base_url(request) + request.url.path,
             site_title=values.get("site_title") or "KV",
         )
-        return HTMLResponse(shell.replace("<!--KV_META-->", meta), headers={"Cache-Control": "no-store"})
+        return HTMLResponse(
+            shell.replace("<!--KV_META-->", meta),
+            status_code=status_code,
+            headers={"Cache-Control": "no-store"},
+        )
+
+    @app.get("/", include_in_schema=False)
+    def home_shell(request: Request) -> HTMLResponse:
+        values = settings_repo.load()
+        title = values.get("site_title") or "KV"
+        subtitle = values.get("site_subtitle") or ""
+        return site_shell(
+            request,
+            title=f"{title} · {subtitle}" if subtitle else title,
+            description=values.get("site_description") or "",
+        )
+
+    @app.get("/archive", include_in_schema=False)
+    def archive_shell(request: Request) -> HTMLResponse:
+        values = settings_repo.load()
+        return site_shell(
+            request,
+            title=f"归档 · {values.get('site_title') or 'KV'}",
+            description="按年份浏览全部文章",
+        )
+
+    @app.get("/tags", include_in_schema=False)
+    def tags_shell(request: Request) -> HTMLResponse:
+        values = settings_repo.load()
+        return site_shell(
+            request,
+            title=f"标签 · {values.get('site_title') or 'KV'}",
+            description="全部文章标签",
+        )
+
+    @app.get("/about", include_in_schema=False)
+    def about_shell(request: Request) -> HTMLResponse:
+        values = settings_repo.load()
+        return site_shell(
+            request,
+            title=f"关于 · {values.get('site_title') or 'KV'}",
+            description=values.get("site_description") or "",
+        )
 
     @app.get("/post/{slug}", include_in_schema=False)
     def post_shell(slug: str, request: Request) -> HTMLResponse:
         values = settings_repo.load()
+        site_title = values.get("site_title") or "KV"
         post = posts_repo.get_by_slug(slug)
-        shell = _read_static("site/index.html")
         if post is None or post.get("status") != "published":
-            meta = _meta_block(
-                "文章不存在",
-                values.get("site_description") or "",
-                canonical=base_url(request) + "/post/" + slug,
-                site_title=values.get("site_title") or "KV",
+            return site_shell(
+                request,
+                title=f"文章不存在 · {site_title}",
+                description=values.get("site_description") or "",
+                status_code=404,
             )
-            return HTMLResponse(shell.replace("<!--KV_META-->", meta), status_code=404)
         description = post.get("summary") or markdown_service.plain_text(post.get("content_md", ""))
         cover = post.get("cover") or ""
         if cover.startswith("/"):
             cover = base_url(request) + cover
+        shell = _read_static("site/index.html")
         meta = _meta_block(
-            f"{post['title']} · {values.get('site_title') or 'KV'}",
+            f"{post['title']} · {site_title}",
             description,
             canonical=f"{base_url(request)}/post/{post['slug']}",
             image=cover,
-            site_title=values.get("site_title") or "KV",
+            site_title=site_title,
         )
         return HTMLResponse(shell.replace("<!--KV_META-->", meta), headers={"Cache-Control": "no-store"})
 

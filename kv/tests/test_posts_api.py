@@ -77,6 +77,15 @@ def test_pagination_and_tags(admin_client):
     assert admin_client.get("/api/posts?q=文章 3").json()["total"] == 1
 
 
+def test_neighbours_work_for_same_second_posts(admin_client):
+    first = create_post(admin_client, title="同秒一", slug="same-second-1", tags=["x"])
+    second = create_post(admin_client, title="同秒二", slug="same-second-2", tags=["x"])
+    one = admin_client.get(f"/api/posts/{first['slug']}").json()
+    two = admin_client.get(f"/api/posts/{second['slug']}").json()
+    assert one["neighbours"]["newer"]["slug"] == "same-second-2"
+    assert two["neighbours"]["older"]["slug"] == "same-second-1"
+
+
 def test_search_and_validation(admin_client):
     assert admin_client.post("/api/admin/posts", json={"title": ""}).status_code == 400
     assert admin_client.post("/api/admin/posts", json={"title": "x", "status": "weird"}).status_code == 400
@@ -96,4 +105,9 @@ def test_shell_pages_and_feeds(admin_client):
     assert rss.status_code == 200 and "订阅我" in rss.text
     sitemap = admin_client.get("/sitemap.xml")
     assert "<urlset" in sitemap.text
+
+    for path in ("/archive", "/tags", "/about"):
+        page = admin_client.get(path)
+        assert page.status_code == 200, path
+        assert 'id="sidebar"' in page.text
     assert admin_client.get("/healthz").json()["status"] == "ok"

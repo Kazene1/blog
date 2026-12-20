@@ -1,8 +1,16 @@
-/* 首帧前确定主题，避免深浅色闪烁。独立文件以符合 CSP（禁止内联脚本）。 */
+/* 首帧前确定主题（浅色 / 深色 / 跟随系统），独立文件以符合 CSP。
+   模式存 localStorage['kv-theme-mode']，兼容旧键 kv-theme。 */
 (function () {
+  var mode = 'system';
   try {
-    var saved = localStorage.getItem('kv-theme');
-    var dark = saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches);
-    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-  } catch (error) {}
+    mode = localStorage.getItem('kv-theme-mode') || localStorage.getItem('kv-theme') || 'system';
+  } catch (error) { /* 隐私模式下不可用 */ }
+  if (mode !== 'light' && mode !== 'dark') mode = 'system';
+
+  var systemDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  var dark = mode === 'dark' || (mode === 'system' && systemDark);
+
+  var root = document.documentElement;
+  root.dataset.theme = dark ? 'dark' : 'light';
+  root.dataset.themeMode = mode;
 })();

@@ -1,11 +1,13 @@
 # KV
 
 **一个可以长期维护的个人博客**：FastAPI + SQLite + 原生 HTML/CSS/JS，无前端构建链、无重型中间件。
-由旧仓库 [blog-l-ui](https://github.com/Kazene1/blog-l-ui) 重构而来（后端 17.8k 行 → 2.7k 行，静态资源 4.7 MB → 78 KB），
+由旧仓库 [blog-l-ui](https://github.com/Kazene1/blog-l-ui) 重构而来（后端 17.8k 行 → 2.7k 行，静态资源 4.7 MB → 107 KB），
 功能只保留真正每天会用到的部分，结构按「路由 / 服务 / 仓储 / 核心」分层，见
 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)。
 
-- 前台：文章列表、归档、标签筛选、搜索、文章详情、评论（可审核）、RSS、sitemap
+- 前台：[Chirpy](https://github.com/cpalau/chirpy-hugo) 风格布局 —— 固定左侧栏（头像 / 导航 / 社交图标）、
+  面包屑 + 搜索顶栏、卡片式文章列表、右侧「最近更新 / 热门标签」面板、文章页粘性目录；
+  支持浅色 / 深色 / 跟随系统三态。功能覆盖文章列表、归档时间线、标签页、搜索、评论（可审核）、RSS、sitemap
 - 后台：初始化 / 登录、Markdown 编辑器与预览、草稿与发布、评论审核、媒体库、站点设置、备份恢复
 - 工程：40 项自动化测试、CSP 与安全响应头、SQLite 固定窗口限流、scrypt 密码哈希、会话 Cookie
 - 舍弃（旧仓库的补丁式模块）：Xray 代理、Cloudflare DNS、Telegram 存储、Wayback 提交、Passkey、
@@ -81,7 +83,8 @@ data/
 | `KV_LOGIN_LIMIT` / `KV_LOGIN_WINDOW` | `8` / `300` | 登录限流（次数 / 秒） |
 | `KV_COMMENT_LIMIT` / `KV_COMMENT_WINDOW` | `5` / `600` | 评论限流 |
 
-站点标题、页脚、备案号、评论开关等运行期设置在后台「设置」页维护，存于数据库。
+站点标题、副标题、侧栏头像（填媒体库地址，留空则显示站点名首字母）、强调色、页脚、备案号、
+评论开关等运行期设置在后台「设置」页维护，存于数据库。
 
 ## 命令行
 
@@ -155,6 +158,13 @@ static/
 tests/                 40 项 pytest
 deploy/                install.sh、kv.service、Caddyfile
 ```
+
+## 致谢
+
+- 界面版式与配色参考 [Chirpy](https://github.com/cpalau/chirpy-hugo)（Jekyll/Hugo 主题，MIT）：
+  本项目没有引用它的 HTML/SCSS/构建产物，而是用原生 CSS 变量与自绘 SVG 图标重建同样的布局语言
+  （260px 侧栏、3rem 顶栏、卡片列表、右侧面板、目录）。
+- 图标为内联 SVG，不依赖 Font Awesome 或任何 CDN。
 
 ## 许可
 

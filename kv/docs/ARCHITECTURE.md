@@ -67,12 +67,25 @@ rate_events（限流计数，可随时清空）
 
 ## 前端
 
-- 无构建步骤：`static/site/index.html` + `assets/{site.css,app.js,theme.js}`，
-  后台结构相同。浏览器直接跑源码，部署即生效。
-- 路由：History API；站内链接由 `app.js` 统一拦截，仅在路径属于前台时接管。
-- 主题：`theme.js` 在首帧前设置 `data-theme`，CSS 只切换变量；用户选择存 `localStorage`。
-- 可访问性：跳转链接、`aria-current`、`aria-pressed`、`prefers-reduced-motion`、可见焦点环。
-- CSP 为 `script-src 'self'`，因此**任何**内联 `<script>` 或 `onclick=` 都会失效；
+- **版式**：参考 Chirpy（MIT）——左侧 260px 固定侧栏（≥1650px 变 300px），内含圆形头像、
+  站点标题、斜体副标题、带图标的导航、底部主题/社交按钮；主区依次是 `3rem` 吸顶顶栏
+  （面包屑 + 搜索框）、内容列（`max-width: 75%`）与右侧面板（25%）。
+- **页面**：`/`（首页卡片列表 + 最近更新/热门标签面板）、`/archive`（时间线）、
+  `/tags`（标签索引）、`/about`、`/post/{slug}`（正文 + 右侧目录）、`/?tag=`、`/?q=`。
+- **无构建步骤**：`static/site/index.html` + `assets/{site.css,app.js,theme.js}`；
+  后台同理。部署即生效，不生成打包产物。
+- **主题**：`theme.js` 在首帧前写入 `data-theme` / `data-theme-mode`，CSS 只切换变量，
+  避免闪烁；三态（浅色 / 深色 / 跟随系统）存 `localStorage['kv-theme-mode']`。
+  强调色来自后台设置，深色模式下自动与白色混合提亮。
+- **图标**：`index.html` 内联一份 SVG sprite，用 `<use href="#i-…">` 引用，
+  不加载 Font Awesome/CDN。
+- **目录**：文章正文的 `h2/h3` 由前端补 `id` 并生成目录，`IntersectionObserver` 高亮当前小节；
+  标题不足两个时不显示目录，面板回退为「最近更新」。
+- **路由**：History API；站内链接统一拦截，仅接管前台路径（`/admin`、`/static`、`/media`、
+  `/api`、feed 除外）。
+- **可访问性**：跳转语义、`aria-current`、`aria-expanded`、可见焦点环、`prefers-reduced-motion`、
+  打印样式（隐藏侧栏/面板/评论）。
+- **CSP** 为 `script-src 'self'`，因此**任何**内联 `<script>` 或 `onclick=` 都会失效；
   需要交互就往 `assets/*.js` 里加。
 
 ## 常见改动怎么做

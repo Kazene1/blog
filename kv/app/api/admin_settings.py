@@ -16,6 +16,7 @@ class SettingsPayload(BaseModel):
     site_subtitle: str | None = Field(default=None, max_length=120)
     site_description: str | None = Field(default=None, max_length=300)
     site_author: str | None = Field(default=None, max_length=60)
+    site_avatar: str | None = Field(default=None, max_length=500)
     site_language: str | None = Field(default=None, max_length=20)
     site_accent: str | None = Field(default=None, max_length=20)
     footer_text: str | None = Field(default=None, max_length=200)

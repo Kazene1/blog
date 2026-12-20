@@ -434,7 +434,7 @@ async function togglePreview() {
   box.scrollIntoView({ block: 'nearest' });
 }
 
-async function pickCover() {
+async function openMediaPicker(onPick) {
   const data = await api('/api/admin/media');
   if (!data.items.length) {
     toast('媒体库还是空的，先去上传图片');
@@ -461,13 +461,20 @@ async function pickCover() {
   modal.addEventListener('click', (event) => {
     const card = event.target.closest('[data-url]');
     if (card) {
-      document.getElementById('e-cover').value = card.dataset.url;
+      onPick(card.dataset.url);
       modal.remove();
       return;
     }
     if (event.target === modal || event.target.closest('[data-close]')) modal.remove();
   });
   document.body.append(modal);
+}
+
+function pickCover() {
+  return openMediaPicker((url) => {
+    const input = document.getElementById('e-cover');
+    if (input) input.value = url;
+  });
 }
 
 /* ------------------------------------------------------------------ 评论 */
@@ -626,11 +633,15 @@ async function renderSettings() {
           ${text('site_title', '站点标题', settings.site_title)}
           ${text('site_subtitle', '副标题 / 首页大标题', settings.site_subtitle)}
           ${text('site_author', '作者', settings.site_author)}
-          ${text('site_accent', '强调色（CSS 颜色）', settings.site_accent)}
+          ${text('site_accent', '强调色（链接与高亮，CSS 颜色）', settings.site_accent)}
           ${text('social_github', 'GitHub 链接', settings.social_github)}
           ${text('social_email', '联系邮箱', settings.social_email)}
         </div>
         <div class="grid" style="margin-top:.9rem">
+          <label class="field"><span>侧栏头像地址（留空显示站点名首字母）</span>
+            <input name="site_avatar" value="${esc(settings.site_avatar || '')}" placeholder="/media/1">
+          </label>
+          <div><button class="btn small" type="button" data-action="pick-avatar">从媒体库选择头像</button></div>
           <label class="field"><span>站点描述</span><textarea name="site_description" rows="2" maxlength="300">${esc(settings.site_description)}</textarea></label>
           ${text('footer_text', '页脚文字（留空用默认版权）', settings.footer_text)}
           ${text('icp_number', '备案号', settings.icp_number)}
@@ -658,6 +669,13 @@ async function renderSettings() {
         <p class="muted" style="color:var(--muted);font-size:.78rem;margin:.6rem 0 0">更新后所有设备都需要重新登录。</p>
       </div>
     </form>`;
+
+  bind('pick-avatar', async () => {
+    await openMediaPicker((url) => {
+      const input = document.querySelector('input[name="site_avatar"]');
+      if (input) input.value = url;
+    });
+  });
 
   bind('form:settings', async (form) => {
     const payload = {};
