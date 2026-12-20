@@ -51,7 +51,7 @@ valid_domain "$BLOG_DOMAIN" && valid_domain "$ADMIN_DOMAIN" || { echo '博客域
 
 export DEBIAN_FRONTEND=noninteractive
 apt-get update
-apt-get install -y ca-certificates curl tar gzip python3 python3-venv python3-pip nodejs npm
+apt-get install -y ca-certificates curl tar gzip iproute2 python3 python3-venv python3-pip nodejs
 install -d -m 755 "$ROOT" "$DATA"
 ARCHIVE=$(mktemp)
 trap 'rm -f "$ARCHIVE"' EXIT
@@ -79,6 +79,17 @@ if ! command -v caddy >/dev/null; then
   apt-get update && apt-get install -y caddy
 fi
 
+# Debian's Caddy package may auto-start with its default :80 site. Stop that
+# transient service now; we start it again only after writing/validating our config.
+systemctl stop caddy >/dev/null 2>&1 || true
+PORT_LISTENERS=$(ss -H -ltnp '( sport = :80 or sport = :443 )' 2>/dev/null || true)
+if [[ -n $PORT_LISTENERS ]]; then
+  echo '80/443 端口仍被其他进程占用，已停止安装以避免覆盖/中断现有网站：' >&2
+  printf '%s\n' "$PORT_LISTENERS" >&2
+  echo '请确认该服务可停止后释放端口，再重跑安装。' >&2
+  exit 1
+fi
+
 cat >/etc/systemd/system/quiet-ink-api.service <<EOF
 [Unit]
 Description=Quiet Ink Blog API
@@ -87,7 +98,7 @@ After=network.target
 Type=simple
 WorkingDirectory=$ROOT
 Environment=BLOG_DATA=$DATA
-ExecStart=$ROOT/.venv/bin/uvicorn server.app:app --host 127.0.0.1 --port 8081
+ExecStart=$ROOT/.venv/bin/uvicorn api.app:app --host 127.0.0.1 --port 8081
 Restart=on-failure
 User=quiet-ink
 Group=quiet-ink
@@ -112,21 +123,68 @@ PrivateTmp=true
 [Install]
 WantedBy=multi-user.target
 EOF
-cat >/etc/caddy/Caddyfile <<EOF
-$BLOG_DOMAIN {
-  handle /api/* { reverse_proxy 127.0.0.1:8081 }
-  handle { reverse_proxy 127.0.0.1:8080 }
+: >/etc/caddy/Caddyfile
+if [[ -n $LE_EMAIL ]]; then
+  [[ $LE_EMAIL =~ ^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$ ]] || { echo '邮箱格式无效。'; exit 1; }
+  cat >>/etc/caddy/Caddyfile <<EOF
+{
+  email $LE_EMAIL
 }
+
+EOF
+fi
+cat >>/etc/caddy/Caddyfile <<EOF
+$BLOG_DOMAIN {
+  handle /api/* {
+    reverse_proxy 127.0.0.1:8081
+  }
+  handle {
+    reverse_proxy 127.0.0.1:8080
+  }
+}
+
 $ADMIN_DOMAIN {
-  handle /api/* { reverse_proxy 127.0.0.1:8081 }
-  handle { reverse_proxy 127.0.0.1:8080 }
+  handle /api/* {
+    reverse_proxy 127.0.0.1:8081
+  }
+  handle {
+    reverse_proxy 127.0.0.1:8080
+  }
 }
 EOF
-if [[ -n $LE_EMAIL ]]; then sed -i "1i {\n  email $LE_EMAIL\n}\n" /etc/caddy/Caddyfile; fi
+
+# Validate the generated config before restarting the public proxy. On failure,
+# keep the diagnostic in the terminal rather than leaving a silent broken site.
+caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
 systemctl daemon-reload
 systemctl enable --now quiet-ink-api quiet-ink-web
+
+# Verify both upstream services before asking Caddy to route public traffic.
+api_ready=0
+for _ in $(seq 1 20); do
+  if curl -fsS --max-time 2 http://127.0.0.1:8081/api/health >/dev/null; then
+    api_ready=1
+    break
+  fi
+  sleep 1
+done
+if [[ $api_ready != 1 ]]; then
+  echo 'FastAPI 未能通过健康检查，Caddy 尚未切换。API 服务日志：' >&2
+  journalctl -u quiet-ink-api -n 60 --no-pager >&2 || true
+  exit 1
+fi
+if ! curl -fsS --max-time 3 http://127.0.0.1:8080/ >/dev/null; then
+  echo 'KVM 静态站点未能响应，Caddy 尚未切换。Web 服务日志：' >&2
+  journalctl -u quiet-ink-web -n 60 --no-pager >&2 || true
+  exit 1
+fi
+
 systemctl enable caddy
-systemctl restart caddy
+if ! systemctl restart caddy; then
+  systemctl --no-pager --full status caddy || true
+  journalctl -u caddy -n 80 --no-pager || true
+  exit 1
+fi
 
 printf '\n部署完成（Caddy 会自动申请和续期 HTTPS 证书）。\n博客界面: https://%s\n管理员界面: https://%s\nSQLite 数据: %s/blog.sqlite3\n管理员 API Token 文件: %s/admin.token\n' "$BLOG_DOMAIN" "$ADMIN_DOMAIN" "$DATA" "$DATA"
 if [[ -t 1 ]]; then
