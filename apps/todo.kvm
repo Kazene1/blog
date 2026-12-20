@@ -1,0 +1,35 @@
+@page todo title="KVM_LC · 待办清单"
+// 三后缀拆分示范：本文件只管结构（替身 .html），
+// 样式在 todo.kvs（替身 .css）、逻辑在 todo.kvl（替身 .js）。
+@use todo.kvs
+@use todo.kvl
+
+@body
+  box cls=card
+    title lvl=2 "待办 {{ doneCount() }}/{{ len(items) }}"
+    txt cls=sub "输入任务后按回车或点「加入」。数据、结构、样式全部在自有语法里。"
+    row cls=input
+      field bind=draft hint="要做什么？" on:enter=add
+      btn on:tap=add "加入"
+    when len(items) == 0
+      txt cls=empty "还没有任务 —— 先加一个吧"
+    else
+      list
+        for it, i in items
+          item
+            when it.done
+              row
+                txt cls="idx task" "{{ i + 1 }}"
+                txt cls="task done" "{{ it.text }}"
+                row cls=ops
+                  btn cls=go on:tap=toggle(i) "恢复"
+                  btn on:tap=del(i) "删除"
+            else
+              row
+                txt cls="idx task" "{{ i + 1 }}"
+                txt cls=task "{{ it.text }}"
+                row cls=ops
+                  btn cls=go on:tap=toggle(i) "完成"
+                  btn on:tap=del(i) "删除"
+    txt cls=stat "共 {{ len(items) }} 项 · 已完成 {{ doneCount() }} · 剩下 {{ len(items) - doneCount() }}"
+@done

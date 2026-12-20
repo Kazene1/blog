@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Runtime data and secrets
+data/
+*.sqlite3
+*.db
+*.token
+.env
+
+# Build output and logs
+dist/
+out/
+*.log

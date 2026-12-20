@@ -1,0 +1,62 @@
+@page guide title="KVM_LC · 语言指南"
+
+@skin
+  stage bg=#020617 fg=#e2e8f0 font=ui-monospace,Menlo,Consolas,monospace
+  box.card pad=28 round=18 bg=#0f172a width=560 shadow="0 12px 40px #00000080"
+  title size=26 weight=800 fg=#a5b4fc
+  .sub fg=#64748b size=13 line=1.7
+  list gap=8
+  item pad=12 round=10 bg=#1e293b fg=#cbd5e1 size=14
+  item .hot fg=#fbbf24 weight=700
+  .media gap=14 valign=center
+  .media img width=160 height=90 round=10
+  .form gap=10
+  .form row gap=10
+  .form area width=100% pad=12 round=10 height=84
+  .go pad=10 round=10 bg=#6366f1 fg=#fff weight=700
+  .note fg=#34d399 size=13
+@done
+
+@body
+  box cls=card
+    title lvl=1 "KVM_LC 语言指南"
+    txt cls=sub "一页看懂：一个 .kvm 文件 = @skin 样式 + @body 结构 + @mind 逻辑。没有 html/css/js，没有原生标签。"
+    list
+      item "后缀接管：仓库里只有 .kvm，浏览器由 kvm 虚拟机翻译"
+      item "自有标签：box row col txt title btn field check area img link list item"
+      item cls=hot "自有属性：id cls src href alt hint lvl type bind show on:tap …"
+      item "自有样式词：pad gap bg fg size weight round border shadow align …"
+      item "逻辑词：state fn let if for return and or not is isnt …"
+    row cls=media
+      img src="https://picsum.photos/seed/kvm-lc/320/180" alt="KVM 示意图"
+      col
+        txt cls=sub "img / link / check / area 也都是自有标签，翻译时映射到原生节点。"
+        link href="#/counter.kvm" "→ 打开计数器（hash 路由，虚拟机重新引导）"
+    when true
+      txt cls=note "when true —— 条件结构在渲染期由虚拟机求值。"
+    col cls=form
+      row
+        check bind=agree
+        txt "我已阅读指南"
+      area bind=note hint="随便写点什么（area 双向绑定 bind）"
+      btn cls=go on:tap=report "提交看看"
+    txt cls=note "agree = {{ agree }} · note = {{ note }}"
+@done
+
+@mind
+  state agree = false
+  state note = ""
+
+  fn report {
+    if not agree {
+      toast("请先勾选「我已阅读指南」")
+      return
+    }
+    if note == "" {
+      toast("备注是空的")
+      return
+    }
+    toast("收到：" + note)
+    title("指南 · 已提交")
+  }
+@done

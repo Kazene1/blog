@@ -1,0 +1,81 @@
+@page blog title="Quiet Ink · 独立博客"
+
+@skin
+  stage bg=#f9fafb fg=#1f2937 font="Georgia, 'Noto Serif SC', serif"
+  .site width=960 pad="0 28"
+  .header pad="14 0"
+  .topline justify=between valign=center
+  .entry-head justify=between valign=center
+  .brand size=20 weight=700 fg=#111827
+  .nav gap=4
+  .nav link pad="8 12" round=8 fg=#4b5563 size=15
+  .hero width=720 pad="84 20 70" align=center
+  .avatar width=112 height=112 round=100 border="2px solid #e5e7eb"
+  .name size=34 weight=750 fg=#111827 align=center
+  .intro width=640 fg=#4b5563 size=17 line=1.9 align=center
+  .pills gap=8
+  .pill pad="10 18" round=24 bg=#eff6ff fg=#1d4ed8 size=14
+  .section-title size=24 weight=700 fg=#111827 pad="20 0 12"
+  .year pad="14 0" fg=#1d4ed8 size=18 weight=700
+  .entry pad=20 round=12 bg=#fff border="1px solid #e5e7eb" shadow="0 2px 6px #0f172a0d"
+  .entry title size=20 weight=650 fg=#1f2937
+  .date fg=#9ca3af size=13
+  .summary fg=#4b5563 size=14 line=1.8
+  .chip pad="4 9" round=8 bg=#f3f4f6 fg=#4b5563 size=12
+  .read fg=#2563eb size=14 weight=600
+  .footer pad="44 0 28" fg=#6b7280 size=13 align=center
+@done
+
+@body
+  col cls=site
+    row cls="header topline"
+      link cls=brand href="#/blog.kvm" "Quiet Ink"
+      row cls=nav
+        link href="#/blog.kvm" "首页"
+        link href="#/blog.kvm" "文章"
+        link href="#/blog.kvm" "标签"
+        link href="/admin/" "管理"
+    col cls=hero
+      title cls=name lvl=1 "Quiet Ink"
+      txt cls=intro "记录技术、阅读与日常。这里是一个专注于文字和思考的个人空间，愿每次阅读都能带来一点新的灵感。"
+      row cls=pills
+        link cls=pill href="#/blog.kvm" "文章"
+        link cls=pill href="#/blog.kvm" "归档"
+        link cls=pill href="/admin/" "关于我"
+    col
+      title cls=section-title lvl=2 "最新文章"
+      txt cls=year "2026"
+      col
+        box cls=entry
+          row cls=entry-head
+            title lvl=3 "从一张白纸开始搭建自己的博客"
+            txt cls=date "12月20日"
+          txt cls=summary "写作不必从宏大的计划开始。先搭好一个简单、可靠的地方，然后把今天真正想说的话写下来。"
+          row
+            txt cls=chip "建站"
+            txt cls=chip "随笔"
+          txt cls=read "阅读全文 →"
+        box cls=entry
+          row cls=entry-head
+            title lvl=3 "让工具保持安静，让内容站在中央"
+            txt cls=date "12月12日"
+          txt cls=summary "好的界面不需要抢走注意力。留白、清晰的层级和舒服的行宽，足以让文字成为主角。"
+          row
+            txt cls=chip "设计"
+            txt cls=chip "写作"
+          txt cls=read "阅读全文 →"
+        box cls=entry
+          row cls=entry-head
+            title lvl=3 "慢一点，也是一种进度"
+            txt cls=date "11月28日"
+          txt cls=summary "在匆忙的信息流里，为深度阅读留一点空间。把注意力放回当下，完成一件真正重要的事。"
+          row
+            txt cls=chip "生活"
+            txt cls=chip "思考"
+          txt cls=read "阅读全文 →"
+    txt cls=footer "© 2026 Quiet Ink · Powered by KVM_LC"
+@done
+
+@mind
+  state ready = true
+@done
