@@ -14,6 +14,10 @@ venv/
 .ruff_cache/
 .mypy_cache/
 
+# 前端测试依赖（jsdom 本地安装）
+node_modules/
+package-lock.json
+
 # 编辑器 / 系统
 .DS_Store
 .idea/

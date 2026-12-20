@@ -1,15 +1,16 @@
 # KV
 
 **一个可以长期维护的个人博客**：FastAPI + SQLite + 原生 HTML/CSS/JS，无前端构建链、无重型中间件。
-由旧仓库 [blog-l-ui](https://github.com/Kazene1/blog-l-ui) 重构而来（后端 17.8k 行 → 2.7k 行，静态资源 4.7 MB → 107 KB），
-功能只保留真正每天会用到的部分，结构按「路由 / 服务 / 仓储 / 核心」分层，见
-[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)。
+由旧仓库 [blog-l-ui](https://github.com/Kazene1/blog-l-ui) 重构而来（后端 17.8k 行 → 3.1k 行，静态资源 4.7 MB → 142 KB），
+功能只保留真正每天会用到的部分。前后端都按「一层一件事」拆分：后端 `路由 → 服务 → 仓储 → 核心`，
+前端 `入口 → 页面/面板 → 组件 → 共享库`；新增功能是「加一个文件」，不是「往大文件里塞分支」。
+细节见 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)。
 
 - 前台：[Chirpy](https://github.com/cpalau/chirpy-hugo) 风格布局 —— 固定左侧栏（头像 / 导航 / 社交图标）、
   面包屑 + 搜索顶栏、卡片式文章列表、右侧「最近更新 / 热门标签」面板、文章页粘性目录；
   支持浅色 / 深色 / 跟随系统三态。功能覆盖文章列表、归档时间线、标签页、搜索、评论（可审核）、RSS、sitemap
 - 后台：初始化 / 登录、Markdown 编辑器与预览、草稿与发布、评论审核、媒体库、站点设置、备份恢复
-- 工程：40 项自动化测试、CSP 与安全响应头、SQLite 固定窗口限流、scrypt 密码哈希、会话 Cookie
+- 工程：51 项后端测试 + 前端单测/DOM 冒烟、CSP 与安全响应头、SQLite 固定窗口限流、scrypt 密码哈希、会话 Cookie
 - 舍弃（旧仓库的补丁式模块）：Xray 代理、Cloudflare DNS、Telegram 存储、Wayback 提交、Passkey、
   Turnstile、广告位、访问统计/IP 地理、敏感词库；原因与对应关系写在 [`docs/MIGRATION.md`](docs/MIGRATION.md)
 
@@ -98,16 +99,45 @@ python -m app.cli setup-token               # 打印首次初始化授权码
 ## 开发与测试
 
 ```bash
-python -m pytest          # 40 项测试：认证、文章、评论、媒体、备份、Markdown 安全
-ruff check app tests      # 静态检查
+python -m pytest                         # 51 项：认证、文章、评论、媒体、备份、Markdown、错误契约
+ruff check app tests                     # 静态检查
+
+node --test tests/frontend/unit.test.mjs # 前端纯逻辑：转义、格式化、路由、API 错误
+npm i jsdom                              # 仅 DOM 冒烟测试需要（无需进仓库）
+KV_JSDOM_DIR="$PWD/node_modules" \
+  node tests/frontend/run-dom-checks.mjs http://127.0.0.1:8080   # 用真实模块渲染 6 个页面
 ```
+
+前端测试直接 import `static/` 下的同一份代码（自定义 ESM loader 把 `/static/*` 指向磁盘），
+不维护第二套实现。说明见 [`tests/frontend/README.md`](tests/frontend/README.md)。
 
 约定：
 
 - 新增功能按 `app/api`（HTTP 层）→ `app/services`（领域规则）→ `app/repositories`（SQL）落位，
-  不在路由里写 SQL，也不在仓储里做 HTTP 校验。
+  不在路由里写 SQL，也不在仓储里做 HTTP 校验。错误统一抛 `app/domain` 的异常，
+  由 `app/main.py` 映射成 `{detail, code}`，路由里不写 `HTTPException`。
 - 表结构变更只往 `app/core/schema.py` 的 `MIGRATIONS` 末尾追加，不改历史条目。
 - 前台 HTML 里**不允许内联脚本**（CSP 为 `script-src 'self'`），交互逻辑放 `static/*/assets/*.js`。
+- 前端新增页面 = `site/assets/pages/<名字>.js` + `app.js` 路由表加一行；
+  新增后台面板 = `admin/assets/panels/<名字>.js` + `PANELS` 注册 + 侧栏按钮。
+  模板一律用 `shared/js/dom.js` 的 `html` 标签（自动转义），插入可信 HTML 时才用 `raw()`。
+
+### 目录速览
+
+```
+app/
+  main.py           装配：中间件、错误映射、页面外壳、feed
+  api/              路由（deps · auth · public · admin_*）—— 只解析与组装
+  domain/errors.py  与框架无关的错误类型（状态码 + code）
+  services/         auth · posts · comments · settings · media · backup · markdown · feeds
+  repositories/     参数化 SQL，一个实体一个文件
+  core/             配置、连接、迁移、安全原语、Markdown 渲染基座
+static/
+  shared/js/        dom · api · router · format · store · theme（可单测）
+  site/             index.html + assets/{app,ui,data}.js + components/ + pages/
+  admin/            index.html + assets/{app,auth,ui}.js + components/ + panels/
+tests/              后端 pytest（含 test_errors.py 错误契约）+ frontend/（Node + jsdom）
+```
 
 ## API 速查
 
@@ -155,7 +185,7 @@ static/
 ├── site/              前台（index.html + assets）
 ├── admin/             后台（index.html + assets）
 └── shared/            favicon 等共用资源
-tests/                 40 项 pytest
+tests/                 51 项 pytest + frontend/（Node + jsdom）
 deploy/                install.sh、kv.service、Caddyfile
 ```
 

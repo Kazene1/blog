@@ -14,6 +14,7 @@ from typing import Any, BinaryIO
 
 from ..core import db
 from ..core.config import settings
+from ..domain import NotFoundError, ValidationError
 
 _SIGNATURES: tuple[tuple[bytes, str, str], ...] = (
     (b"\x89PNG\r\n\x1a\n", "image/png", ".png"),
@@ -25,8 +26,8 @@ _SIGNATURES: tuple[tuple[bytes, str, str], ...] = (
 _FILENAME_CLEAN = re.compile(r"[^\w.\-\u4e00-\u9fff]+")
 
 
-class MediaError(ValueError):
-    """上传被拒绝（类型、大小、空文件）。"""
+class MediaError(ValidationError):
+    """上传被拒绝（类型、大小、空文件）；由全局处理器映射成 400。"""
 
 
 def _sniff(head: bytes) -> tuple[str, str] | None:
@@ -112,13 +113,13 @@ def list_all(limit: int = 200) -> list[dict[str, Any]]:
     return [dict(row) for row in rows]
 
 
-def delete(media_id: int) -> bool:
+def delete(media_id: int) -> None:
+    """删除文件与索引；不存在时抛 NotFoundError（由全局处理器转成 404）。"""
     record = get(media_id)
     if record is None:
-        return False
+        raise NotFoundError("文件不存在")
     path = path_of(record)
     if path is not None:
         path.unlink(missing_ok=True)
     with db.connection() as conn:
         conn.execute("DELETE FROM media WHERE id = ?", (media_id,))
-    return True

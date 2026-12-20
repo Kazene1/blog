@@ -5,7 +5,7 @@ from __future__ import annotations
 from fastapi import APIRouter, Request
 from pydantic import BaseModel, Field
 
-from ..repositories import settings as settings_repo
+from ..services import settings as service
 from . import deps
 
 router = APIRouter(prefix="/api/admin/settings", tags=["admin:settings"])
@@ -32,11 +32,11 @@ class SettingsPayload(BaseModel):
 @router.get("")
 def get_settings(request: Request) -> dict[str, object]:
     deps.require_user(request)
-    return {"settings": settings_repo.admin()}
+    return {"settings": service.admin()}
 
 
 @router.put("")
 def update_settings(payload: SettingsPayload, request: Request) -> dict[str, object]:
     deps.require_user(request)
     updates = {key: value for key, value in payload.model_dump().items() if value is not None}
-    return {"ok": True, "settings": settings_repo.save(updates)}
+    return {"ok": True, "settings": service.update(updates)}

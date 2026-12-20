@@ -1,15 +1,19 @@
-"""路由层公共依赖：客户端 IP、会话鉴权、同源校验、限流。"""
+"""路由层公共依赖：客户端 IP、同源校验、会话鉴权。
+
+这里只做「从请求里取信息」和「挡住明显不该进来的请求」；
+真正的业务判断（密码、限流、状态机）在 `services/` 里。
+"""
 
 from __future__ import annotations
 
 from typing import Any
 from urllib.parse import urlparse
 
-from fastapi import HTTPException, Request, status
+from fastapi import Request
 
-from ..core import security
 from ..core.config import settings
-from ..repositories import users
+from ..domain import ForbiddenError
+from ..services import auth as auth_service
 
 MUTATING_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
 
@@ -26,15 +30,14 @@ def client_ip(request: Request) -> str:
 
 
 def origin_host(value: str) -> str:
-    parsed = urlparse(value or "")
-    return (parsed.netloc or "").lower()
+    return (urlparse(value or "").netloc or "").lower()
 
 
 def ensure_same_origin(request: Request) -> None:
     """拒绝跨站写请求（配合 SameSite Cookie，挡住 CSRF）。
 
-    浏览器对跨站 POST 一定会带 Origin；这里只要带了且与当前 Host 不一致就拒绝。
-    没有 Origin/Referer 的请求（curl、服务端脚本）不由这条规则保护，仍需有效会话。
+    浏览器对跨站 POST 一定会带 Origin；只要带了且与当前 Host 不一致就拒绝。
+    没有 Origin/Referer 的请求（curl、服务端脚本）不受这条规则约束，仍需有效会话。
     """
     if request.method not in MUTATING_METHODS:
         return
@@ -43,11 +46,11 @@ def ensure_same_origin(request: Request) -> None:
         return
     origin = request.headers.get("origin")
     if origin and origin != "null" and origin_host(origin) != expected:
-        raise HTTPException(status.HTTP_403_FORBIDDEN, "跨站请求被拒绝")
+        raise ForbiddenError("跨站请求被拒绝")
     if not origin:
         referer = request.headers.get("referer")
         if referer and origin_host(referer) != expected:
-            raise HTTPException(status.HTTP_403_FORBIDDEN, "跨站请求被拒绝")
+            raise ForbiddenError("跨站请求被拒绝")
 
 
 def session_token(request: Request) -> str | None:
@@ -55,22 +58,9 @@ def session_token(request: Request) -> str | None:
 
 
 def current_user(request: Request) -> dict[str, Any] | None:
-    return users.session_user(session_token(request))
+    return auth_service.require_user(session_token(request)) if session_token(request) else None
 
 
 def require_user(request: Request) -> dict[str, Any]:
     ensure_same_origin(request)
-    user = current_user(request)
-    if user is None:
-        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "请先登录")
-    return user
-
-
-def enforce_rate(key: str, limit: int, window: int, message: str = "操作太频繁，请稍后再试") -> None:
-    result = security.rate_limit(key, limit, window)
-    if not result.allowed:
-        raise HTTPException(
-            status.HTTP_429_TOO_MANY_REQUESTS,
-            message,
-            headers={"Retry-After": str(result.retry_after)},
-        )
+    return auth_service.require_user(session_token(request))

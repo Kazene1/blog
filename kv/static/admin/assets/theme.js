@@ -1,8 +1,9 @@
-/* 后台主题初始化（独立文件，符合 CSP）。 */
+/* 后台主题初始化：在首次绘制前写入 data-theme / data-theme-mode（CSP 友好）。 */
 (function () {
   try {
-    var saved = localStorage.getItem('kv-theme');
-    var dark = saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    var mode = localStorage.getItem('kv-admin-theme') || 'system';
+    var dark = mode === 'dark' || (mode === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    document.documentElement.dataset.themeMode = mode;
   } catch (error) {}
 })();

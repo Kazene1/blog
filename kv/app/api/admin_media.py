@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter, File, HTTPException, Request, UploadFile, status
+from fastapi import APIRouter, File, Request, UploadFile, status
 
-from ..services import media
+from ..services import media as service
 from . import deps
 
 router = APIRouter(prefix="/api/admin/media", tags=["admin:media"])
@@ -13,7 +13,7 @@ router = APIRouter(prefix="/api/admin/media", tags=["admin:media"])
 @router.get("")
 def list_media(request: Request) -> dict[str, object]:
     deps.require_user(request)
-    items = media.list_all()
+    items = service.list_all()
     for item in items:
         item["url"] = f"/media/{item['id']}"
     return {"items": items, "total": len(items)}
@@ -23,9 +23,7 @@ def list_media(request: Request) -> dict[str, object]:
 async def upload_media(request: Request, file: UploadFile = File(...)) -> dict[str, object]:
     deps.require_user(request)
     try:
-        record = media.save_upload(file.filename or "image", file.file)
-    except media.MediaError as exc:
-        raise HTTPException(status.HTTP_400_BAD_REQUEST, str(exc)) from exc
+        record = service.save_upload(file.filename or "image", file.file)
     finally:
         await file.close()
     return {"ok": True, "media": record}
@@ -34,6 +32,5 @@ async def upload_media(request: Request, file: UploadFile = File(...)) -> dict[s
 @router.delete("/{media_id}")
 def delete_media(media_id: int, request: Request) -> dict[str, bool]:
     deps.require_user(request)
-    if not media.delete(media_id):
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "文件不存在")
+    service.delete(media_id)
     return {"ok": True}

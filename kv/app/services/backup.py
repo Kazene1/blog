@@ -11,13 +11,14 @@ from typing import Any
 
 from ..core import db
 from ..core.schema import DEFAULT_SETTINGS
+from ..domain import ValidationError
 
 BACKUP_VERSION = 1
 MAX_IMPORT_BYTES = 20 * 1024 * 1024
 
 
-class BackupError(ValueError):
-    pass
+class BackupError(ValidationError):
+    """备份文件不合法；由全局处理器映射成 400。"""
 
 
 def export_data() -> dict[str, Any]:

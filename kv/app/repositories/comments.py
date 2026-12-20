@@ -95,4 +95,6 @@ def counts() -> dict[str, int]:
     with db.connection() as conn:
         rows = db.query_all(conn, "SELECT status, COUNT(*) AS n FROM comments GROUP BY status")
     data = {row["status"]: int(row["n"]) for row in rows}
-    return {status: data.get(status, 0) for status in STATUSES}
+    result = {status: data.get(status, 0) for status in STATUSES}
+    result["total"] = sum(data.values())
+    return result

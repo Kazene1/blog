@@ -1,24 +1,24 @@
 # 从 blog-l-ui 到 KV：这次搬了什么、丢了什么
 
 旧仓库：[`Kazene1/blog-l-ui`](https://github.com/Kazene1/blog-l-ui)（Python 17.8k 行 + 前端 17.8k 行 + 4.7 MB 静态资源）
-新仓库：本仓库（Python 2.7k 行 + 前端 1.4k 行 + 静态资源 107 KB）
+新仓库：本仓库（Python 3.1k 行 + 前端 3.2k 行 CSS/JS + 静态资源 142 KB，含注释与模块说明）
 
 ## 结论先行
 
 | 项目 | 旧 | 新 |
 | --- | --- | --- |
-| 后端 Python | 17 794 行，38 个文件 | 2 663 行，28 个文件（含 `__init__`） |
-| 前端 JS/CSS | 17 836 行（admin.js 7.3k、blog.js 2.4k） | 1 641 行 |
-| 静态资源 | 4.7 MB（含字体/世界地图/预览图） | 107 KB |
+| 后端 Python | 17 794 行，38 个文件 | 3 071 行，33 个文件（含 `__init__`） |
+| 前端 JS/CSS | 17 836 行（admin.js 7.3k、blog.js 2.4k，单文件巨石） | 3 235 行，拆成 30 个模块 |
+| 静态资源 | 4.7 MB（含字体/世界地图/预览图） | 142 KB |
 | 数据表 | 20 张，8 个「迁移函数」补丁 | 8 张，1 段声明式迁移 |
-| 测试 | 6 个文件 | 40 项（Markdown/认证/文章/评论/媒体/备份） |
+| 测试 | 6 个文件 | 51 项 pytest + 9 项前端单测 + 6 页 jsdom 冒烟 |
 
 ## 保留并重做的能力
 
 | 旧实现 | 新实现 | 说明 |
 | --- | --- | --- |
 | `admin_core.py`（2090 行）登录/首设/仪表盘 | `api/auth.py` + `repositories/users.py` | 拆成认证与会话两件事；首设授权码改为文件/环境变量 |
-| `admin_posts.py` 文章 CRUD | `api/admin_posts.py` + `services/article.py` | 校验逻辑从路由里抽出，可单测 |
+| `admin_posts.py` 文章 CRUD | `api/admin_posts.py` + `services/posts.py` | 校验与视图组装从路由里抽出，可单测 |
 | `public.py` 前台读接口 | `api/public.py` | 去掉访问统计、IP 记录、广告插入 |
 | `comments.py`（600 行） | `api/{public,admin_comments}.py` + `repositories/comments.py` | 保留审核状态机、限流、蜜罐 |
 | `media_store.py` + `thumbs.py` | `services/media.py` | 去掉分片上传、Telegram 存储、缩略图管线 |
@@ -79,6 +79,25 @@
 实现上是**重写**而不是搬运：Chirpy 是 Hugo 主题（Go 模板 + SCSS + Bootstrap + Font Awesome），
 本项目没有前端构建链，所以只借用它的版式与配色变量，代码全部是新写的原生 CSS/JS。
 Chirpy 为 MIT 许可，页脚保留「界面参考 Chirpy」的署名。
+
+## 第二轮：可维护性重构
+
+第一轮把「功能」压下来了，但服务层仍然按「一个大 `article.py`」组织，前端也还是
+两个 700+ 行的单文件（`site/assets/app.js`、`admin/assets/admin.js`）——能跑，但加功能要通读全文。
+第二轮的目标是：**改一个功能只需要打开一个文件**。
+
+| 变化 | 之前 | 现在 |
+| --- | --- | --- |
+| 错误处理 | 路由里满屏 `HTTPException(400, "…")` | `app/domain/errors.py` 定义状态码 + `code`，`main.py` 统一映射；前端按 `code` 分支 |
+| 服务拆分 | `services/article.py` 混着 slug/校验/视图/标签 | `auth` · `posts` · `comments` · `settings` · `media` · `backup` 各管一摊 |
+| 路由 | 路由里做业务判断（评论开关、审核策略） | 路由只解析与组装，业务进服务层，可脱离 HTTP 单测 |
+| 前端 | `app.js` 689 行 / `admin.js` 768 行，所有页面与事件混在一起 | `shared/js`（dom/api/router/format/store/theme）+ `components/` + `pages/`、`panels/` |
+| 模板安全 | 手工 `esc()` 拼接，新增页面容易漏 | `html` 标签模板默认转义，插入可信 HTML 必须显式 `raw()` |
+| 测试 | 只有后端 pytest | 增加 `test_errors.py`（错误契约）、前端纯逻辑单测、jsdom 页面冒烟 |
+
+前端测试通过自定义 ESM loader 直接把浏览器里的 `/static/*` 映射到磁盘，
+所以跑的就是线上同一份代码；新增页面若忘记接线路由，冒烟测试会立刻失败。
+详见 [`ARCHITECTURE.md`](ARCHITECTURE.md) 的「分层」「前端」「测试策略」三节。
 
 ## 关于 OpenCC
 

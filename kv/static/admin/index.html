@@ -62,7 +62,16 @@
       <div class="side-foot">
         <a href="/" target="_blank" rel="noopener">查看博客 ↗</a>
         <button id="logout">退出登录</button>
-        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="切换深浅色">🌗</button>
+        <div class="mode-group" data-mode-group>
+          <button class="theme-toggle" type="button" id="mode-toggle"
+            aria-label="切换主题" aria-haspopup="true" aria-expanded="false">🌗</button>
+          <div class="mode-menu" id="mode-menu" role="menu" hidden>
+            <button type="button" role="menuitem" data-set-mode="light">☀️ 浅色</button>
+            <button type="button" role="menuitem" data-set-mode="dark">🌙 深色</button>
+            <button type="button" role="menuitem" data-set-mode="system">🖥 跟随系统</button>
+          </div>
+        </div>
+        <span class="who" id="who"></span>
       </div>
     </aside>
 
@@ -70,6 +79,6 @@
   </div>
 
   <div class="toast" id="toast" role="status" hidden></div>
-  <script type="module" src="/static/admin/assets/admin.js"></script>
+  <script type="module" src="/static/admin/assets/app.js"></script>
 </body>
 </html>
