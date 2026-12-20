@@ -1,16 +1,20 @@
 # KV
 
 **一个可以长期维护的个人博客**：FastAPI + SQLite + 原生 HTML/CSS/JS，无前端构建链、无重型中间件。
-由旧仓库 [blog-l-ui](https://github.com/Kazene1/blog-l-ui) 重构而来（后端 17.8k 行 → 3.1k 行，静态资源 4.7 MB → 142 KB），
+由旧仓库 [blog-l-ui](https://github.com/Kazene1/blog-l-ui) 重构而来（后端 17.8k 行 → 3.1k 行），
 功能只保留真正每天会用到的部分。前后端都按「一层一件事」拆分：后端 `路由 → 服务 → 仓储 → 核心`，
 前端 `入口 → 页面/面板 → 组件 → 共享库`；新增功能是「加一个文件」，不是「往大文件里塞分支」。
-细节见 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)。
+细节见 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)，
+**改动前请先读 [`AGENTS.md`](AGENTS.md)** —— 那是人机共用的维护契约（分层不变量、安全红线、测试门槛、常见改动落点）。
 
 - 前台：[Chirpy](https://github.com/cpalau/chirpy-hugo) 风格布局 —— 固定左侧栏（头像 / 导航 / 社交图标）、
   面包屑 + 搜索顶栏、卡片式文章列表、右侧「最近更新 / 热门标签」面板、文章页粘性目录；
   支持浅色 / 深色 / 跟随系统三态。功能覆盖文章列表、归档时间线、标签页、搜索、评论（可审核）、RSS、sitemap
+- 字体：自托管 **Noto Sans SC（思源黑体，正文/UI）+ Noto Serif SC（思源宋体，标题）**，
+  中英文同族、字重齐全，按 `unicode-range` 切子集按需加载；不走任何字体 CDN
 - 后台：初始化 / 登录、Markdown 编辑器与预览、草稿与发布、评论审核、媒体库、站点设置、备份恢复
-- 工程：51 项后端测试 + 前端单测/DOM 冒烟、CSP 与安全响应头、SQLite 固定窗口限流、scrypt 密码哈希、会话 Cookie
+- 工程：66 项后端测试 + 前端单测/DOM 冒烟、CSP 与安全响应头、SQLite 固定窗口限流、scrypt 密码哈希、会话 Cookie、
+  全栈维护契约 [`AGENTS.md`](AGENTS.md)
 - 舍弃（旧仓库的补丁式模块）：Xray 代理、Cloudflare DNS、Telegram 存储、Wayback 提交、Passkey、
   Turnstile、广告位、访问统计/IP 地理、敏感词库；原因与对应关系写在 [`docs/MIGRATION.md`](docs/MIGRATION.md)
 
@@ -99,7 +103,7 @@ python -m app.cli setup-token               # 打印首次初始化授权码
 ## 开发与测试
 
 ```bash
-python -m pytest                         # 51 项：认证、文章、评论、媒体、备份、Markdown、错误契约
+python -m pytest                         # 66 项：认证、文章、评论、媒体、备份、Markdown、错误契约
 ruff check app tests                     # 静态检查
 
 node --test tests/frontend/unit.test.mjs # 前端纯逻辑：转义、格式化、路由、API 错误
@@ -184,8 +188,8 @@ app/
 static/
 ├── site/              前台（index.html + assets）
 ├── admin/             后台（index.html + assets）
-└── shared/            favicon 等共用资源
-tests/                 51 项 pytest + frontend/（Node + jsdom）
+└── shared/            favicon、共享 JS、自托管字体（fonts/）
+tests/                 66 项 pytest + frontend/（Node + jsdom）
 deploy/                install.sh、kv.service、Caddyfile
 ```
 
@@ -195,6 +199,10 @@ deploy/                install.sh、kv.service、Caddyfile
   本项目没有引用它的 HTML/SCSS/构建产物，而是用原生 CSS 变量与自绘 SVG 图标重建同样的布局语言
   （260px 侧栏、3rem 顶栏、卡片列表、右侧面板、目录）。
 - 图标为内联 SVG，不依赖 Font Awesome 或任何 CDN。
+- 字体：[Noto Sans SC](https://fonts.google.com/noto/specimen/Noto+Sans+SC) 与
+  [Noto Serif SC](https://fonts.google.com/noto/specimen/Noto+Serif+SC)（Google / Adobe 思源系列），
+  许可 SIL Open Font License 1.1，原文见 `static/shared/fonts/*/LICENSE.txt`。
+  字体文件原样复制，仅按 Unicode 区间分包，未做任何字形修改。
 
 ## 许可
 

@@ -53,9 +53,11 @@
   --table-border: #eaeaea;
   --table-odd: #fbfcfd;
 
-  --font-sans: "Source Sans Pro", system-ui, -apple-system, "Segoe UI", "PingFang SC",
+  /* 自托管：Noto Sans SC（正文/UI）+ Noto Serif SC（标题），见 shared/fonts/README.md */
+  --font-sans: "Noto Sans SC Variable", system-ui, -apple-system, "Segoe UI", "PingFang SC",
     "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-  --font-heading: Lato, system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-heading: "Noto Serif SC Variable", "Noto Sans SC Variable", system-ui, -apple-system,
+    "PingFang SC", "Microsoft YaHei", sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
 }
 

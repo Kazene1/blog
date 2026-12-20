@@ -11,7 +11,7 @@
 | 前端 JS/CSS | 17 836 行（admin.js 7.3k、blog.js 2.4k，单文件巨石） | 3 235 行，拆成 30 个模块 |
 | 静态资源 | 4.7 MB（含字体/世界地图/预览图） | 142 KB |
 | 数据表 | 20 张，8 个「迁移函数」补丁 | 8 张，1 段声明式迁移 |
-| 测试 | 6 个文件 | 51 项 pytest + 9 项前端单测 + 6 页 jsdom 冒烟 |
+| 测试 | 6 个文件 | 66 项 pytest + 9 项前端单测 + 6 页 jsdom 冒烟 |
 
 ## 保留并重做的能力
 
@@ -40,7 +40,7 @@
 | `passkeys.py` / `admin_passkeys.py` | 317 + 300 | WebAuthn 依赖链长、恢复流程复杂；scrypt + 限流已够单管理员用 |
 | `turnstile.py` | 261 | 需要外部站点密钥，且与自建评论限流重复 |
 | `ads.py`、`community.py`（友链/相册）、`geo.py`、`visit_log` 统计 | ~1500 | 与「安静写作」的核心目标无关；需要时再作为独立插件加回 |
-| `sensitive_words.py` | 421 | 手写繁简/同形字映射维护成本高；若要做简繁转换应使用 OpenCC 这类成熟库，而不是词表补丁 |
+| `sensitive_words.py` | 421 | 手写繁简/同形字映射维护成本高、覆盖不全；简繁转换不在本期范围，如需实现应作为 `services/` 里的独立模块，而不是继续维护字符表 |
 | `frontend_export.py`、`storage_migrate.py`、`archive_sync` 的进度页 | ~1200 | 一次性迁移工具，主体数据模型已经变了，没有复用价值 |
 | `docs/archive/AUDIT*.md`、`SECURITY_REVIEW.md` | — | 描述的是旧实现；结论已浓缩进本仓库 README 的「安全模型」与 `ARCHITECTURE.md` |
 | `admin/*.css` 五个叠加主题、`shared/world.svg`、字体 woff2 | 4.8 MB | 视觉重做，只保留一套设计变量 |
@@ -99,12 +99,3 @@ Chirpy 为 MIT 许可，页脚保留「界面参考 Chirpy」的署名。
 所以跑的就是线上同一份代码；新增页面若忘记接线路由，冒烟测试会立刻失败。
 详见 [`ARCHITECTURE.md`](ARCHITECTURE.md) 的「分层」「前端」「测试策略」三节。
 
-## 关于 OpenCC
-
-旧仓库在 `sensitive_words.py` 里手写了繁体→简体字符映射表（用于关键词归一化）。
-这次重构把该模块整体移除；如果将来要做「简繁切换 / 敏感词归一化」，
-应直接依赖 [BYVoid/OpenCC](https://github.com/BYVoid/OpenCC)（`pip install opencc`），
-把转换放在 `services/` 里作为一个纯函数，而不是继续维护字符表。
-
-> OpenCC 是中文简繁转换库，不是 UI 框架或主题模板。本仓库的前台 UI 是全新重写的，
-> 没有引用任何第三方界面模板。

@@ -18,6 +18,8 @@
 | 前端 | `static/` | 渲染与交互 | 保存密钥、内联脚本 |
 
 依赖方向严格向下：`api → services → repositories → core`，`services/api` 可依赖 `domain`。
+这些都是硬约束，连同安全红线、测试门槛、常见改动落点一起写进了
+[`AGENTS.md`](../AGENTS.md)——人和 AI 代理都按同一份契约改代码。
 需要跨层时通过函数参数传递，不引入循环依赖（旧仓库 `public.py` 与 `community.py` 互相 import 的问题在这里被消除）。
 
 服务按领域拆分，一个文件一个主题：`auth.py`（会话与密码）、`posts.py`（文章与标签）、
@@ -135,6 +137,12 @@ admin/assets/
   强调色来自后台设置，深色模式下自动与白色混合提亮。
 - **图标**：`index.html` 内联一份 SVG sprite，用 `<use href="#i-…">` 引用，
   不加载 Font Awesome/CDN。
+- **字体**：自托管在 `static/shared/fonts/`，入口 `fonts.css`。正文/UI 用 Noto Sans SC Variable，
+  标题用 Noto Serif SC Variable（均 SIL OFL 1.1）。每个家族按 `unicode-range` 切成 101 个子集，
+  浏览器只下载命中页面文字的块；`font-display: swap` 保证字体未到也能读。
+  字体栈写在 `site.css` 的 `--font-sans` / `--font-heading` 与 `admin.css` 的 `--sans`，
+  加载失败自动回退到 `system-ui` / PingFang / 微软雅黑。
+  CSP 的 `font-src 'self'` 决定了**不能**换成外链字体；更新流程见 `static/shared/fonts/README.md`。
 - **目录**：文章正文的 `h2/h3` 由前端补 `id` 并生成目录，`IntersectionObserver` 高亮当前小节；
   标题不足两个时不显示目录，面板回退为「最近更新」。
 - **路由**：History API；站内链接统一拦截，仅接管前台路径（`/admin`、`/static`、`/media`、
@@ -155,6 +163,7 @@ admin/assets/
 | 改评论审核策略 | `services/comments.create` 的 `need_review` 判断（状态机在 `repositories/comments.py`） |
 | 加一个 API 接口 | `api/` 新路由（复用 `deps.require_user`）→ 业务写在对应 `services/` 模块 → 错误直接抛 `domain` 异常 |
 | 换皮肤/主题色 | `static/site/assets/site.css` 的变量段；强调色来自后台设置 |
+| 换字体 | `static/shared/fonts/`（按其 README 更新子集与许可）+ 两个 CSS 的字体栈 |
 
 ## 测试策略
 
@@ -167,6 +176,9 @@ admin/assets/
 - `test_comments.py`：审核开关、蜜罐、限流、批量操作
 - `test_media_and_backup.py`：上传校验、读取、删除、备份往返、设置校验
 - `test_errors.py`：错误契约（401/403/404/429 的 `code`）、页面外壳引用的模块入口
+- `test_architecture.py`：架构护栏（api 不抛 HTTPException、服务层不 import 框架、仓储不反向依赖、
+  页面/面板必须注册、shared/js 不依赖页面、无内联脚本与外链 CDN）
+- `test_assets.py`：字体自托管（`fonts.css` 可达、`unicode-range` 分包、woff2 MIME）、页面不引用外部 CDN
 
 前端测试（无需构建）：
 
