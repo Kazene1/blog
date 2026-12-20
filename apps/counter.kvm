@@ -1,0 +1,61 @@
+@page counter title="KVM_LC · 计数器"
+
+@skin
+  // 页面级皮肤：选择器写自有标签或类名，属性全是 KVM 自有词
+  stage bg=#0b1220 fg=#e2e8f0 font=ui-monospace,Menlo,Consolas,monospace
+  box.card pad=28 round=18 bg=#111c2e width=420 shadow="0 10px 30px #00000066"
+  title size=26 weight=800 fg=#7dd3fc
+  .sub fg=#64748b size=13 line=1.6
+  .count size=44 weight=800 fg=#f8fafc
+  .hot fg=#f472b6
+  .btns gap=12
+  .btns btn pad=12 round=10 size=14 weight=700
+  .btns .blue bg=#2563eb
+  .btns .red bg=#e11d48
+  .btns .gray bg=#334155
+  field width=100% pad=12 round=10
+  .tip pad=12 round=10 bg=#0f172a fg=#94a3b8 size=13
+  .frow gap=10
+@done
+
+@body
+  box cls=card
+    title lvl=1 "KVM_LC 计数器"
+    txt cls=sub "这个页面从 .kvm 源码出发，经由 kvm 虚拟机翻译成原生 DOM/CSS 才出现。"
+    txt cls=count "{{ count }}"
+    row cls=btns
+      btn cls=blue on:tap=inc "加一"
+      btn cls=red on:tap=dec "减一"
+      btn cls=gray on:tap=reset "归零"
+    when count >= 10
+      txt cls=tip "已经到 {{ count }} 了 —— when 分支生效！"
+    else
+      txt cls=tip "继续点，到 10 会切换分支（when / else）"
+    when count < 0
+      txt cls=hot "负数了：{{ count }}"
+    row cls=frow
+      field bind=who hint="写下你的名字"
+      btn on:tap=hello "打个招呼"
+    txt cls=sub "你好，{{ greet() }} · 二倍 = {{ count * 2 }}"
+@done
+
+@mind
+  state count = 0
+  state who = ""
+
+  fn inc { count = count + 1 }
+  fn dec { count = count - 1 }
+  fn reset { count = 0 }
+
+  fn greet {
+    if who == "" {
+      return "匿名访客"
+    }
+    return "「" + who + "」"
+  }
+
+  fn hello {
+    toast("你好 " + greet() + "！当前计数 " + str(count))
+    title("KVM 计数器 · " + str(count))
+  }
+@done

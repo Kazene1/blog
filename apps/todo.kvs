@@ -1,0 +1,19 @@
+// todo 的样式文件 —— .kvs 替身 .css：内容即 @skin 段体，
+// 由虚拟机翻译成原生 CSS（本文件按 text/plain 提供，无执行权）。
+stage bg=#0c0a09 fg=#fafaf9 font=ui-monospace,Menlo,Consolas,monospace
+box.card pad=26 round=18 bg=#1c1917 width=460 shadow="0 12px 32px #00000070"
+title size=24 weight=800 fg=#fdba74
+.sub fg=#78716c size=13
+row.input gap=8
+row.input field width=100% pad=12 round=10
+row.input btn pad=12 round=10 bg=#f97316 fg=#1c1917 weight=700
+list gap=8
+item pad=14 round=10 bg=#292524 border="1px solid #3f3f46"
+item .done fg=#4ade80 deco=line-through
+.task fg=#e7e5e4 size=15 line=1.5
+.idx fg=#78716c size=12 width=24
+.ops gap=8 margin="0 0 0 auto"
+.ops btn pad=6 round=8 bg=#3f3f46 size=12
+.ops .go bg=#0ea5e9
+.empty pad=20 align=center fg=#78716c
+.stat fg=#a8a29e size=13

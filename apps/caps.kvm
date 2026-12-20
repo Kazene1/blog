@@ -1,0 +1,96 @@
+// 能力展示：浏览器功能必须先 @need 声明，再调用虚拟机提供的 API。
+// 本页用到：store 存档 · notice 通知 · clip 剪贴板 · view 视口 · sound 声音 · share 分享
+@need store, notice, clip, view, sound, share
+@page caps title="KVM_LC · 能力展示"
+
+@skin
+  stage bg=#0c0a09 fg=#fafaf9 font=ui-monospace,Menlo,Consolas,monospace
+  box.card pad=26 round=18 bg=#1c1917 width=520 shadow="0 12px 32px #00000070"
+  title size=24 weight=800 fg=#86efac
+  .sub fg=#78716c size=13 line=1.7
+  .grid gap=8 wrap=wrap
+  .grid btn pad=10 round=10 bg=#334155 fg=#e2e8f0 size=13
+  .grid .hot bg=#22c55e fg=#052e16 weight=700
+  .out pad=14 round=10 bg=#0f172a fg=#a5f3fc size=14
+  .note fg=#78716c size=12
+@done
+
+@body
+  box cls=card
+    title lvl=1 "能力展示"
+    txt cls=sub "页面源码里没有任何原生 API —— 全部先 @need 声明，再走虚拟机函数。"
+    col cls=grid
+      row cls=grid
+        btn cls=hot on:tap=saveNow "存档计数"
+        btn on:tap=loadNow "读档"
+        btn on:tap=ping "响一声"
+      row cls=grid
+        btn on:tap=notifyMe "发通知"
+        btn on:tap=copyId "复制文本"
+        btn on:tap=shareIt "分享"
+      row cls=grid
+        btn on:tap=showVp "看视口"
+        btn on:tap=reset "清零"
+    box cls=out
+      txt "计数 {{ n }} · {{ msg }}"
+    txt cls=note "视口：{{ vp }} · 存档键只在本页命名空间（kvm:caps.kvm:）"
+@done
+
+@mind
+  state n = 0
+  state msg = "点上面的按钮试试"
+  state vp = "—"
+
+  fn saveNow {
+    save("n", n)
+    msg = "已存档 → localStorage"
+  }
+
+  fn loadNow {
+    let v = load("n")
+    if v is null {
+      msg = "没有存档"
+    } else {
+      n = num(v)
+      msg = "已读档 ← localStorage"
+    }
+  }
+
+  fn ping {
+    beep(880, 120)
+    msg = "哔 —— WebAudio 由虚拟机代打"
+  }
+
+  fn notifyMe {
+    notify("KVM_LC", "这条通知来自虚拟机的 notice 能力")
+    msg = "通知已发出（被浏览器拦截时看右上角权限）"
+  }
+
+  fn copyId {
+    clipWrite("我用 KVM_LC 自有语法写了个网页")
+    msg = "已复制到剪贴板（clip 能力）"
+  }
+
+  fn shareIt {
+    share("KVM_LC", "零原生语法的网页虚拟机", 分享好, 分享坏)
+  }
+
+  fn 分享好(r) {
+    msg = "分享完成"
+  }
+
+  fn 分享坏(m) {
+    msg = "分享没成功：" + m
+  }
+
+  fn showVp {
+    vp = str(vw()) + " × " + str(vh())
+    msg = "视口尺寸来自虚拟机 view 能力"
+  }
+
+  fn reset {
+    n = 0
+    drop("n")
+    msg = "计数与存档已清"
+  }
+@done

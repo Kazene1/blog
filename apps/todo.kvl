@@ -1,0 +1,33 @@
+// todo 的逻辑文件 —— .kvl 替身 .js：内容即 @mind 段体，
+// 由虚拟机的解释器执行（没有任何原生 JS）。
+state items = []
+state draft = ""
+
+fn add {
+  let t = trim(draft)
+  if t == "" {
+    toast("先写点什么再加入")
+    return
+  }
+  items = push(items, { text: t, done: false })
+  draft = ""
+  toast("已加入：" + t)
+}
+
+fn toggle(i) {
+  items[i].done = not items[i].done
+}
+
+fn del(i) {
+  items = remove(items, i)
+}
+
+fn doneCount {
+  let n = 0
+  for it in items {
+    if it.done {
+      n = n + 1
+    }
+  }
+  return n
+}

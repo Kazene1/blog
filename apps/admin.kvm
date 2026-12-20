@@ -1,0 +1,32 @@
+@page admin title="Quiet Ink · 管理后台"
+
+@skin
+  stage bg=#f3f4f6 fg=#20232a font="Inter, ui-sans-serif, system-ui, sans-serif"
+  box.panel pad=32 round=20 bg=#fff width=460 shadow="0 18px 55px #17203318"
+  title size=28 weight=750
+  .muted fg=#737985 size=14 line=1.7
+  col gap=16
+  field pad=13 round=10 border="1px solid #dfe2e8" width=100%
+  btn pad=13 round=10 bg=#252c3a fg=#fff weight=700
+  .hint fg=#8b9099 size=12
+@done
+
+@body
+  box cls=panel
+    title lvl=1 "欢迎回来"
+    txt cls=muted "Quiet Ink 内容管理 · 请使用部署时设置的管理员账户登录。"
+    col
+      field type=text bind=username hint="管理员用户名"
+      field type=password bind=password hint="密码"
+      btn on:tap=login "登录管理后台"
+      txt cls=hint "首次登录凭据由安装脚本安全生成并显示在终端。"
+      txt cls=muted "后台 API 正在初始化…"
+@done
+
+@mind
+  state username = ""
+  state password = ""
+  fn login {
+    toast("登录 API 即将接入，请使用服务器端凭据配置。")
+  }
+@done

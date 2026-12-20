@@ -1,0 +1,26 @@
+{
+  "name": "kvm-lc",
+  "version": "0.1.0",
+  "description": "KVM_LC：自有语法的前端翻译层 + kvm 网页虚拟机（.kvm → 原生 html/css/js）",
+  "type": "module",
+  "main": "kvm.js",
+  "scripts": {
+    "serve": "node server/serve.mjs --port 8080",
+    "test": "node test/run.mjs",
+    "check:pages": "node scripts/check-pages.mjs",
+    "build": "node scripts/build.mjs",
+    "kvmc": "node scripts/kvmc.mjs"
+  },
+  "keywords": [
+    "kvm-lc",
+    "vm",
+    "compiler",
+    "transpiler",
+    "dsl",
+    "frontend"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  }
+}
