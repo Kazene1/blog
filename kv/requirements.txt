@@ -1,0 +1,5 @@
+# 运行时依赖：只保留跑博客真正需要的四个包。
+fastapi>=0.110,<1.0
+uvicorn[standard]>=0.29,<1.0
+python-multipart>=0.0.9
+pydantic>=2.6,<3.0

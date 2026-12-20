@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <!--KV_META-->
+  <link rel="icon" href="/static/shared/favicon.svg" type="image/svg+xml">
+  <link rel="alternate" type="application/rss+xml" title="RSS" href="/rss.xml">
+  <link rel="stylesheet" href="/static/site/assets/site.css">
+  <script src="/static/site/assets/theme.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/" data-link>
+        <span class="brand-mark" aria-hidden="true">K</span>
+        <span class="brand-text" id="brand-title">KV</span>
+      </a>
+      <nav class="site-nav" aria-label="主导航">
+        <a href="/" data-link data-nav="home">首页</a>
+        <a href="/archive" data-link data-nav="archive">归档</a>
+        <a href="/rss.xml">RSS</a>
+        <a href="/admin" rel="nofollow">管理</a>
+        <button class="theme-toggle" type="button" id="theme-toggle" aria-label="切换深浅色">
+          <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.2 5.2l1.6 1.6M17.2 17.2l1.6 1.6M18.8 5.2l-1.6 1.6M6.8 17.2l-1.6 1.6"/></svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="wrap" tabindex="-1">
+    <div class="loading" id="loading" role="status">正在加载…</div>
+    <div id="view" hidden></div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p class="footer-note" id="footer-note"></p>
+      <p class="footer-links">
+        <a href="/rss.xml">RSS</a>
+        <span aria-hidden="true">·</span>
+        <a href="/sitemap.xml">Sitemap</a>
+        <span aria-hidden="true">·</span>
+        <a href="/admin" rel="nofollow">管理后台</a>
+      </p>
+    </div>
+  </footer>
+
+  <script type="module" src="/static/site/assets/app.js"></script>
+</body>
+</html>

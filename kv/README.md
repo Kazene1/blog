@@ -1,0 +1,161 @@
+# KV
+
+**一个可以长期维护的个人博客**：FastAPI + SQLite + 原生 HTML/CSS/JS，无前端构建链、无重型中间件。
+由旧仓库 [blog-l-ui](https://github.com/Kazene1/blog-l-ui) 重构而来（19k 行 → 2.6k 行 Python），
+功能只保留真正每天会用到的部分，结构按「路由 / 服务 / 仓储 / 核心」分层，见
+[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)。
+
+- 前台：文章列表、归档、标签筛选、搜索、文章详情、评论（可审核）、RSS、sitemap
+- 后台：初始化 / 登录、Markdown 编辑器与预览、草稿与发布、评论审核、媒体库、站点设置、备份恢复
+- 工程：40 项自动化测试、CSP 与安全响应头、SQLite 固定窗口限流、scrypt 密码哈希、会话 Cookie
+- 舍弃（旧仓库的补丁式模块）：Xray 代理、Cloudflare DNS、Telegram 存储、Wayback 提交、Passkey、
+  Turnstile、广告位、访问统计/IP 地理、敏感词库；原因与对应关系写在 [`docs/MIGRATION.md`](docs/MIGRATION.md)
+
+---
+
+## 快速开始（本地）
+
+```bash
+git clone https://github.com/Kazene1/KV.git
+cd KV
+python3 -m venv .venv && . .venv/bin/activate
+pip install -r requirements-dev.txt
+
+KV_DEV=1 python -m app.cli serve        # http://127.0.0.1:8080
+```
+
+首次打开 `http://127.0.0.1:8080/admin`：
+
+1. 终端里取出授权码：`python -m app.cli setup-token`
+2. 在初始化页面填入授权码、用户名、密码（至少 10 位，含字母和数字）
+3. 进入后台写文章，发布后前台即可看到
+
+也可以完全跳过 Web 初始化：
+
+```bash
+python -m app.cli create-admin --username me        # 交互式输入密码
+```
+
+## 部署（Debian / Ubuntu）
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Kazene1/KV/main/deploy/install.sh | sudo bash
+```
+
+脚本会创建 `kv` 系统用户、`/opt/kv` 目录、venv、systemd 服务，并安装配置 Caddy 自动 HTTPS，
+最后打印站点地址与初始化授权码。可选环境变量：
+
+| 变量 | 默认 | 说明 |
+| --- | --- | --- |
+| `KV_DOMAIN` | 交互输入 / nip.io | 博客域名 |
+| `KV_DIR` | `/opt/kv` | 安装目录 |
+| `KV_BRANCH` | `main` | 拉取的分支 |
+| `KV_SKIP_CADDY` | `0` | 已用 Nginx 时设为 `1` |
+
+手动部署：`deploy/kv.service`（systemd 单元，已含 `ProtectSystem` 等加固）与
+`deploy/Caddyfile`（反向代理、HSTS、静态资源缓存）。数据全部在 `KV_DATA_DIR`（默认 `./data`）：
+
+```
+data/
+├── kv.db          SQLite 数据库（WAL）
+├── kv.db-wal/-shm WAL 日志，运行中存在
+├── media/         上传的图片
+└── setup_token    首次初始化授权码（0600）
+```
+
+升级：重新执行安装脚本即可，`data/` 不会被改动。备份：后台「备份」页导出 JSON，
+或直接打包 `data/` 目录。
+
+## 配置
+
+全部通过环境变量，完整列表见 [`.env.example`](.env.example)。常用项：
+
+| 变量 | 默认 | 说明 |
+| --- | --- | --- |
+| `KV_DATA_DIR` | `./data` | 数据目录 |
+| `KV_PORT` / `KV_HOST` | `8080` / `0.0.0.0` | 监听地址 |
+| `KV_BEHIND_PROXY` | `1` | 信任 `X-Forwarded-*`（放在 Caddy/Nginx 后） |
+| `KV_SECURE_COOKIE` | `1` | 会话 Cookie 仅 HTTPS；本地开发设 `0` 或 `KV_DEV=1` |
+| `KV_SESSION_TTL_HOURS` | `168` | 会话有效期 |
+| `KV_MAX_UPLOAD_MB` | `8` | 单张图片上限 |
+| `KV_LOGIN_LIMIT` / `KV_LOGIN_WINDOW` | `8` / `300` | 登录限流（次数 / 秒） |
+| `KV_COMMENT_LIMIT` / `KV_COMMENT_WINDOW` | `5` / `600` | 评论限流 |
+
+站点标题、页脚、备案号、评论开关等运行期设置在后台「设置」页维护，存于数据库。
+
+## 命令行
+
+```bash
+python -m app.cli serve [--host] [--port]   # 启动服务（等价 uvicorn app.main:app）
+python -m app.cli create-admin --username me
+python -m app.cli reset-password --username me
+python -m app.cli setup-token               # 打印首次初始化授权码
+```
+
+## 开发与测试
+
+```bash
+python -m pytest          # 40 项测试：认证、文章、评论、媒体、备份、Markdown 安全
+ruff check app tests      # 静态检查
+```
+
+约定：
+
+- 新增功能按 `app/api`（HTTP 层）→ `app/services`（领域规则）→ `app/repositories`（SQL）落位，
+  不在路由里写 SQL，也不在仓储里做 HTTP 校验。
+- 表结构变更只往 `app/core/schema.py` 的 `MIGRATIONS` 末尾追加，不改历史条目。
+- 前台 HTML 里**不允许内联脚本**（CSP 为 `script-src 'self'`），交互逻辑放 `static/*/assets/*.js`。
+
+## API 速查
+
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| GET | `/api/site` | 站点公开设置 |
+| GET | `/api/posts?page=&tag=&q=` | 已发布文章分页 |
+| GET | `/api/posts/{slug}` | 文章详情（含 HTML 与评论） |
+| GET | `/api/tags` | 标签云 |
+| POST | `/api/comments` | 发表评论（限流 + 蜜罐） |
+| GET | `/media/{id}` | 读取图片 |
+| POST | `/api/auth/setup` \| `/api/auth/login` \| `/api/auth/logout` | 认证 |
+| GET/POST/PUT/DELETE | `/api/admin/posts…` | 文章管理 |
+| GET/PUT/POST/DELETE | `/api/admin/comments…` | 评论审核 |
+| GET/POST/DELETE | `/api/admin/media…` | 媒体库 |
+| GET/PUT | `/api/admin/settings` | 站点设置 |
+| GET | `/api/admin/backup` | 导出备份 |
+| POST | `/api/admin/restore` | 恢复备份 |
+
+后台接口全部要求有效会话，且写请求会校验 `Origin`（CSRF 防护）。`/api/docs` 仅在 `KV_DEV=1` 时开放。
+
+## 安全模型（要点）
+
+- 密码 scrypt（N=16384, r=8, p=1）+ 随机 salt；会话 token 只存 SHA-256 摘要，HttpOnly + SameSite=Lax。
+- 所有 SQL 参数化；媒体路径解析后必须仍在 `data/media` 内（防路径穿越）。
+- 上传只认魔术字节（PNG/JPEG/GIF/WebP），文件名重新生成，拒绝 SVG 等可执行内容。
+- Markdown 渲染先全量 HTML 转义，再按白名单生成标签；`javascript:` 等协议直接丢弃。
+- 响应头：CSP、`X-Content-Type-Options`、`X-Frame-Options: DENY`、Referrer-Policy、Permissions-Policy。
+- 登录/评论限流存 SQLite，多 worker 下共享同一份计数。
+
+已知边界：单管理员模型（无 RBAC 多用户）、图片不做缩略图、备份不含图片二进制、
+未内置 WAF/防盗链。需要这些能力时请在上游（Caddy/Nginx/Cloudflare）处理，而不是继续往应用里塞补丁。
+
+## 目录
+
+```
+app/
+├── main.py            应用装配：中间件、页面外壳、RSS/sitemap、异常处理
+├── cli.py             命令行
+├── core/              配置 / 数据库 / 迁移 / 安全原语
+├── repositories/      SQL 访问：posts、comments、media、settings、users
+├── services/          领域逻辑：Markdown、文章、媒体、备份、订阅
+└── api/               HTTP 路由：public、auth、admin_*
+static/
+├── site/              前台（index.html + assets）
+├── admin/             后台（index.html + assets）
+└── shared/            favicon 等共用资源
+tests/                 40 项 pytest
+deploy/                install.sh、kv.service、Caddyfile
+```
+
+## 许可
+
+[MIT](LICENSE)

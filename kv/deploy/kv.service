@@ -1,0 +1,28 @@
+[Unit]
+Description=KV 博客（FastAPI + SQLite）
+After=network.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=kv
+Group=kv
+WorkingDirectory=/opt/kv
+Environment=KV_DATA_DIR=/opt/kv/data
+Environment=KV_HOST=127.0.0.1
+Environment=KV_PORT=8080
+Environment=KV_BEHIND_PROXY=1
+Environment=KV_SECURE_COOKIE=1
+ExecStart=/opt/kv/.venv/bin/python -m app.cli serve
+Restart=on-failure
+RestartSec=3
+# 基础加固：只允许写数据目录
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/opt/kv/data
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>KV 管理后台</title>
+  <link rel="icon" href="/static/shared/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/admin/assets/admin.css">
+  <script src="/static/admin/assets/theme.js"></script>
+</head>
+<body>
+  <div class="boot" id="boot" role="status">正在加载…</div>
+
+  <!-- 登录 / 初始化 -->
+  <div class="gate" id="gate" hidden>
+    <div class="gate-card">
+      <div class="gate-brand"><span class="mark">K</span><span>KV 管理后台</span></div>
+      <h1 id="gate-title">登录</h1>
+      <p class="gate-hint" id="gate-hint"></p>
+
+      <form id="setup-form" hidden class="form">
+        <label class="field"><span>初始化授权码</span>
+          <input name="token" autocomplete="one-time-code" required>
+        </label>
+        <label class="field"><span>管理员用户名</span>
+          <input name="username" autocomplete="username" minlength="3" maxlength="32" required>
+        </label>
+        <label class="field"><span>密码（至少 10 位，含字母和数字）</span>
+          <input name="password" type="password" autocomplete="new-password" minlength="10" required>
+        </label>
+        <button class="btn primary" type="submit">创建管理员</button>
+      </form>
+
+      <form id="login-form" hidden class="form">
+        <label class="field"><span>用户名</span>
+          <input name="username" autocomplete="username" required>
+        </label>
+        <label class="field"><span>密码</span>
+          <input name="password" type="password" autocomplete="current-password" required>
+        </label>
+        <button class="btn primary" type="submit">登录</button>
+      </form>
+
+      <p class="gate-error" id="gate-error" hidden></p>
+      <p class="gate-foot">授权码在服务器的 <code>data/setup_token</code> 文件里，也可用 <code>python -m app.cli setup-token</code> 查看。</p>
+    </div>
+  </div>
+
+  <!-- 主界面 -->
+  <div class="app" id="app" hidden>
+    <aside class="sidebar">
+      <div class="side-brand"><span class="mark">K</span><span>KV</span></div>
+      <nav class="side-nav" aria-label="后台导航">
+        <button data-panel="overview" class="active">概览</button>
+        <button data-panel="posts">文章</button>
+        <button data-panel="comments">评论 <span class="badge" id="pending-badge" hidden></span></button>
+        <button data-panel="media">媒体</button>
+        <button data-panel="settings">设置</button>
+        <button data-panel="backup">备份</button>
+      </nav>
+      <div class="side-foot">
+        <a href="/" target="_blank" rel="noopener">查看博客 ↗</a>
+        <button id="logout">退出登录</button>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="切换深浅色">🌗</button>
+      </div>
+    </aside>
+
+    <main class="content" id="content" tabindex="-1"></main>
+  </div>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+  <script type="module" src="/static/admin/assets/admin.js"></script>
+</body>
+</html>

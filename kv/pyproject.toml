@@ -1,0 +1,29 @@
+[project]
+name = "kv-blog"
+version = "2.0.0"
+description = "KV：可维护的轻量自托管博客（FastAPI + SQLite + 原生前端）"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+src = ["app", "tests"]
+extend-exclude = ["data", ".venv"]
+
+[tool.ruff.lint]
+select = ["F", "E", "W", "B", "I", "UP", "ASYNC", "RUF"]
+ignore = [
+  "RUF001",  # 中文注释里的全角标点
+  "RUF002",
+  "RUF003",
+  "B008",    # FastAPI 的 Depends()/File() 默认值写法
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*.py" = ["E501"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"
