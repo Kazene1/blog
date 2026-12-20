@@ -16,7 +16,7 @@
 | 前端 | `static/` | 渲染与交互 | 保存密钥、内联脚本 |
 
 依赖方向严格向下：`api → services → repositories → core`。需要跨层时通过函数参数传递，
-不引入循环依赖（旧仓库的 `public.py ↔ community.py` 互相调用问题在这里被消除）。
+不引入循环依赖（旧仓库 `public.py` 与 `community.py` 互相 import 的问题在这里被消除）。
 
 ## 请求生命周期
 

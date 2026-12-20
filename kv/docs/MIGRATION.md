@@ -1,15 +1,15 @@
 # 从 blog-l-ui 到 KV：这次搬了什么、丢了什么
 
-旧仓库：[`Kazene1/blog-l-ui`](https://github.com/Kazene1/blog-l-ui)（Python 17.8k 行 + 前端 17.8k 行 + 4.8 MB 静态资源）
-新仓库：本仓库（Python 2.7k 行 + 前端 1.6k 行）
+旧仓库：[`Kazene1/blog-l-ui`](https://github.com/Kazene1/blog-l-ui)（Python 17.8k 行 + 前端 17.8k 行 + 4.7 MB 静态资源）
+新仓库：本仓库（Python 2.7k 行 + 前端 1.6k 行 + 静态资源 78 KB）
 
 ## 结论先行
 
 | 项目 | 旧 | 新 |
 | --- | --- | --- |
-| 后端 Python | 17 794 行，34 个模块 | 2 662 行，24 个模块 |
+| 后端 Python | 17 794 行，38 个文件 | 2 663 行，28 个文件（含 `__init__`） |
 | 前端 JS/CSS | 17 836 行（admin.js 7.3k、blog.js 2.4k） | 1 641 行 |
-| 静态资源 | 4.8 MB（含字体/世界地图/预览图） | 20 KB |
+| 静态资源 | 4.7 MB（含字体/世界地图/预览图） | 78 KB |
 | 数据表 | 20 张，8 个「迁移函数」补丁 | 8 张，1 段声明式迁移 |
 | 测试 | 6 个文件 | 40 项（Markdown/认证/文章/评论/媒体/备份） |
 

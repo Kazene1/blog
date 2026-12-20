@@ -1,7 +1,7 @@
 # KV
 
 **一个可以长期维护的个人博客**：FastAPI + SQLite + 原生 HTML/CSS/JS，无前端构建链、无重型中间件。
-由旧仓库 [blog-l-ui](https://github.com/Kazene1/blog-l-ui) 重构而来（19k 行 → 2.6k 行 Python），
+由旧仓库 [blog-l-ui](https://github.com/Kazene1/blog-l-ui) 重构而来（后端 17.8k 行 → 2.7k 行，静态资源 4.7 MB → 78 KB），
 功能只保留真正每天会用到的部分，结构按「路由 / 服务 / 仓储 / 核心」分层，见
 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)。
 
